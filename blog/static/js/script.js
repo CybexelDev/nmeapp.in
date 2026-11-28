@@ -782,9 +782,9 @@ window.addEventListener("load", () => {
     // RESPONSIVE SETTINGS
     // =========================================================
 
-    const CLONE_MIN_WIDTH = 1025;
+    const CLONE_MIN_WIDTH = 1032;
 
-    const SMALL_LAPTOP_MIN_WIDTH = 1024;
+    const SMALL_LAPTOP_MIN_WIDTH = 860;
     const SMALL_LAPTOP_MAX_WIDTH = 1360;
     const SMALL_LAPTOP_UP_OFFSET = 40;
 
