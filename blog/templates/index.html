@@ -4905,7 +4905,58 @@ nav ul li a.nav-active {
 
 }
 
+/* =========================================================
+   LAPTOP S COLLAPSE FIX  (1033px - 1360px)
+   Paste this as the LAST rules inside your last <style> block,
+   right before its closing </style> tag.
+   Nothing above it needs to be edited or deleted.
+========================================================= */
 
+@media screen and (min-width: 1033px) and (max-width: 1360px) {
+
+    /* ---------------------------------------------------------
+       FIX 2: Double centering of rings and AI bot.
+       Tailwind's -translate-* may use the `translate` property,
+       and the earlier CSS adds `transform` on top of it, which
+       shifts the elements twice. Cancel the `translate` property
+       so only the `transform` is applied (works for Tailwind v3
+       and v4).
+    --------------------------------------------------------- */
+    #targetCircle > div:has(.ring-glow),
+    #circleCenter {
+        translate: none !important;
+        transform: translate(-50%, -50%) !important;
+    }
+
+    #targetCircle > div.absolute:has(> p) {
+        translate: none !important;
+        transform: translateY(-50%) !important;
+    }
+
+    /* ---------------------------------------------------------
+       FIX 3: Bottom feature cards were clipped by fixed height
+       + overflow hidden. Let them grow with their content.
+    --------------------------------------------------------- */
+    section:has(.grid.grid-cols-1.md\:grid-cols-3)
+    .col-span-2 > div,
+    section:has(.grid.grid-cols-1.md\:grid-cols-3)
+    > div > .mt-12 > div {
+        height: auto !important;
+        min-height: 224px !important;
+        overflow: visible !important;
+    }
+
+    /* ---------------------------------------------------------
+       FIX 4: Remove the stray 3px left padding that shifted the
+       sections away from the centered phone / circle.
+    --------------------------------------------------------- */
+    #heroSection,
+    #circleSection,
+    #featureSection,
+    section.w-full.md\:mt-48 {
+        padding-left: 0 !important;
+    }
+}
 </style>
 
 

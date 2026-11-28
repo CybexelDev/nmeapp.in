@@ -861,7 +861,7 @@ window.addEventListener("load", () => {
         function updateHeroContentLayout() {
             const width = window.innerWidth;
 
-            if (width >= 768 && width <= 1360) {
+            if (width >= 768 && width <= 1032) {
 
                 heroContentRow.style.setProperty("display", "flex", "important");
                 heroContentRow.style.setProperty("flex-direction", "column", "important");
@@ -1415,7 +1415,7 @@ window.addEventListener("load", () => {
 
         heroContentStacked:
             window.innerWidth >= 768 &&
-            window.innerWidth <= 1360,
+            window.innerWidth <= 1032,
 
         gradientCloneEnabled:
             window.innerWidth > CLONE_MIN_WIDTH,
