@@ -692,9 +692,10 @@ Experience a platform designed to make every interaction effortless and efficien
            text-center lg:text-left
            order-2 lg:order-1 mt-6 lg:mt-0">
 
-          <h2 class="text-[20px] md:text-[28px] lg:text-[32px]
+          <!-- <h2 class="text-[20px] md:text-[28px] lg:text-[32px]
          font-medium mb-4 text-left
-         whitespace-nowrap">
+         whitespace-nowrap"> -->
+         <h2 class="text-[20px] md:text-[28px] lg:text-[32px] font-medium mb-4">
             Complete Business Directory
           </h2>
 
@@ -742,10 +743,10 @@ Experience a platform designed to make every interaction effortless and efficien
            mt-6 lg:mt-0">
 
           <!-- Mobile Image (STATIC) -->
-          <img src="{% static 'images/k1.png' %}" class="relative z-10 w-[180px] md:w-[220px] lg:hidden mb-6" />
+          <img src="{% static 'images/page_11.png' %}" class="relative z-10 w-[180px] md:w-[220px] lg:hidden mb-6" />
 
           <!-- Desktop Image (ANIMATED) -->
-          <img src="{% static 'images/f1.png' %}" class="relative z-10 w-[260px]
+          <img src="{% static 'images/page_1.png' %}" class="relative z-10 w-[260px]
              hidden lg:block pt-48 phone-anim" />
         </div>
 
@@ -785,10 +786,10 @@ Experience a platform designed to make every interaction effortless and efficien
         <div class="flex justify-center w-full
               order-1 lg:order-1 mt-6 lg:mt-0">
           <!-- Mobile Image (No animation) -->
-          <img src="{% static 'images/k.png' %}" class="relative z-10 w-[180px] md:w-[220px] lg:hidden mb-6" />
+          <img src="{% static 'images/listings_1.png' %}" class="relative z-10 w-[180px] md:w-[220px] lg:hidden mb-6" />
 
           <!-- Desktop Image (With animation) -->
-          <img src="{% static 'images/f2.png' %}" class="relative z-10 w-[260px] hidden lg:block pb-48 phone-anim" />
+          <img src="{% static 'images/listngs_11.png' %}" class="relative z-10 w-[260px] hidden lg:block pb-48 phone-anim" />
         </div>
 
         <!-- CONTENT -->
@@ -896,7 +897,7 @@ Experience a platform designed to make every interaction effortless and efficien
               <span class="w-6 h-6 bg-white rounded-full flex items-center justify-center">
                 <img src="{% static 'images/tick.png' %}" />
               </span>
-              <p class="text-[19.11px] md:text-[18px] font-semibold">Complimentary Poster</p>
+              <p class="text-[19.11px] md:text-[18px] font-semibold">Bonus Poster</p>
             </li>
 
             <!-- HIDDEN ON MOBILE -->
@@ -914,10 +915,10 @@ Experience a platform designed to make every interaction effortless and efficien
         <!-- IMAGE -->
         <div class="flex justify-center w-full order-1 lg:order-2 mt-6 lg:mt-0">
           <!-- Mobile Image (No animation) -->
-          <img src="{% static 'images/f33.png' %}" class="relative z-10 w-[180px] md:w-[220px] lg:hidden mb-6" />
+          <img src="{% static 'images/offers_1.png' %}" class="relative z-10 w-[180px] md:w-[220px] lg:hidden mb-6" />
 
           <!-- Desktop Image (With animation) -->
-          <img src="{% static 'images/f3.png' %}" class="relative z-10 w-[260px] hidden lg:block pt-48 phone-anim" />
+          <img src="{% static 'images/offers_11.png' %}" class="relative z-10 w-[260px] hidden lg:block pt-48 phone-anim" />
         </div>
 
       </div>
@@ -956,10 +957,10 @@ Experience a platform designed to make every interaction effortless and efficien
         <div class="flex justify-center w-full
               order-1 lg:order-1 mt-6 lg:mt-0">
           <!-- Mobile Image (No animation) -->
-          <img src="{% static 'images/k3.png' %}" class="relative z-10 w-[180px] md:w-[220px] lg:hidden mb-6" />
+          <img src="{% static 'images/jobs_1.png' %}" class="relative z-10 w-[180px] md:w-[220px] lg:hidden mb-6" />
 
           <!-- Desktop Image (With animation) -->
-          <img src="{% static 'images/f4.png' %}" class="relative z-10 w-[260px] hidden lg:block pb-48 phone-anim" />
+          <img src="{% static 'images/jobs_11.png' %}" class="relative z-10 w-[260px] hidden lg:block pb-48 phone-anim" />
         </div>
 
         <!-- CONTENT -->
@@ -4905,12 +4906,7 @@ nav ul li a.nav-active {
 
 }
 
-/* =========================================================
-   LAPTOP S COLLAPSE FIX  (1033px - 1360px)
-   Paste this as the LAST rules inside your last <style> block,
-   right before its closing </style> tag.
-   Nothing above it needs to be edited or deleted.
-========================================================= */
+
 
 @media screen and (min-width: 1033px) and (max-width: 1360px) {
 
@@ -4955,6 +4951,51 @@ nav ul li a.nav-active {
     #featureSection,
     section.w-full.md\:mt-48 {
         padding-left: 0 !important;
+    }
+}
+
+/* ===== White curve 25px outside gradient ball (768px and up) ===== */
+@media screen and (min-width: 768px) {
+
+    /* show the curve on tablet too (tablet CSS had display:none) */
+    #heroCut > svg {
+        display: block !important;
+        z-index: 40 !important;
+        pointer-events: none !important;
+    }
+
+    /* panel sits above the phone, so the phone slides UNDER the white curve */
+    #heroCut {
+        position: relative !important;
+        z-index: 26 !important;
+        isolation: isolate !important;
+    }
+
+    /* un-animated phone must stay below the panel too */
+    #heroPhoneWrapper {
+        z-index: 25 !important;
+    }
+}
+
+/* ===== 400px to 480px: move gradient ball and phone up 8px more ===== */
+@media screen and (min-width: 400px) and (max-width: 480px) {
+
+    #sharedCircle {
+        transform: translate(-50%, -68px) !important;   /* was -40px, now 8px higher */
+    }
+
+    #heroPhoneWrapper {
+        top: 400px !important;                          /* was 453px, now 8px higher */
+        bottom: auto !important;
+        transform: translateX(-50%) !important;
+    }
+}
+
+@media (min-width: 460px) and (max-width: 767px) {
+    .hero-cut .flex.justify-between.items-start > p.md\:hidden {
+        text-align: center !important;
+        margin-inline: auto !important;
+        width: 100% !important;
     }
 }
 </style>
@@ -5390,5 +5431,7 @@ document.addEventListener("DOMContentLoaded", function () {
   ]
 }
 </script>
+
+
 
 {% endblock %}

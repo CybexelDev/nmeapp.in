@@ -1117,6 +1117,69 @@ window.addEventListener("load", () => {
     );
 
     // =========================================================
+// WHITE CURVE AROUND BALL (GAP = 25px), 768px AND UP
+// =========================================================
+const CURVE_GAP = 25;
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function updateCurveCutout() {
+
+    // MOBILE: leave everything as it is
+    if (window.innerWidth < 768) {
+        heroCutContent.style.removeProperty("mask-image");
+        heroCutContent.style.removeProperty("-webkit-mask-image");
+        return;
+    }
+
+    const ball  = sharedCircle.getBoundingClientRect();
+    const wrap  = heroCut.getBoundingClientRect();
+    if (!ball.width || !wrap.width) return;
+
+    const W  = wrap.width;
+    const H  = wrap.height;
+    const cx = ball.left + ball.width  / 2 - wrap.left;
+    const cy = ball.top  + ball.height / 2 - wrap.top;
+    const R  = ball.width / 2 + CURVE_GAP;          // ring radius
+
+    // 1) cut a circular hole in the panel (ball stays untouched behind it)
+    const mask =
+        `radial-gradient(circle at ${cx}px ${cy}px, ` +
+        `transparent ${R}px, #000 ${R + 0.75}px)`;
+    heroCutContent.style.setProperty("-webkit-mask-image", mask);
+    heroCutContent.style.setProperty("mask-image", mask);
+
+    // 2) redraw the white border + ring in real pixels
+    if (!svg) return;
+
+    const rc = parseFloat(
+        getComputedStyle(heroCutContent).borderTopLeftRadius
+    ) || 40;
+    const s = 2.5;                                   // half stroke
+
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("preserveAspectRatio", "none");
+
+    svg.innerHTML = `
+      <defs>
+        <mask id="borderMask" maskUnits="userSpaceOnUse"
+              x="0" y="0" width="${W}" height="${H}">
+          <rect width="${W}" height="${H}" fill="white"/>
+          <circle cx="${cx}" cy="${cy}" r="${R + s}" fill="black"/>
+        </mask>
+      </defs>
+      <path d="M${rc + s} ${s} H${W - rc - s}
+               A${rc} ${rc} 0 0 1 ${W - s} ${rc + s}
+               V${H - rc}
+               M${s} ${H - rc} V${rc + s}
+               A${rc} ${rc} 0 0 1 ${rc + s} ${s}"
+            fill="none" stroke="white" stroke-width="5"
+            mask="url(#borderMask)"/>
+      <circle cx="${cx}" cy="${cy}" r="${R}"
+              fill="none" stroke="white" stroke-width="5"/>
+    `;
+}
+
+    // =========================================================
     // CONDITIONAL GRADIENT OVERLAP
     // =========================================================
 
@@ -1269,28 +1332,47 @@ window.addEventListener("load", () => {
 
     let updateScheduled = false;
 
+    // function updateAllLayers() {
+    //     if (updateScheduled) return;
+
+    //     updateScheduled = true;
+
+    //     requestAnimationFrame(() => {
+    //         updateScheduled = false;
+
+    //         updateGradientOverlapClone();
+    //         updateHeroCutLayer();
+    //     });
+    // }
+
+    // function refreshResponsiveLayers() {
+    //     requestAnimationFrame(() => {
+    //         updateAllLayers();
+
+    //         requestAnimationFrame(() => {
+    //             updateAllLayers();
+    //         });
+    //     });
+    // }
+
     function updateAllLayers() {
-        if (updateScheduled) return;
+    if (updateScheduled) return;
+    updateScheduled = true;
 
-        updateScheduled = true;
+    requestAnimationFrame(() => {
+        updateScheduled = false;
+        updateCurveCutout();
+        updateGradientOverlapClone();
+        updateHeroCutLayer();
+    });
+}
 
-        requestAnimationFrame(() => {
-            updateScheduled = false;
-
-            updateGradientOverlapClone();
-            updateHeroCutLayer();
-        });
-    }
-
-    function refreshResponsiveLayers() {
-        requestAnimationFrame(() => {
-            updateAllLayers();
-
-            requestAnimationFrame(() => {
-                updateAllLayers();
-            });
-        });
-    }
+function refreshResponsiveLayers() {
+    requestAnimationFrame(() => {
+        updateAllLayers();
+        requestAnimationFrame(updateAllLayers);
+    });
+}
 
     window.addEventListener("scroll", updateAllLayers, {
         passive: true
@@ -1394,6 +1476,14 @@ window.addEventListener("load", () => {
     // =========================================================
     // REFRESH
     // =========================================================
+
+    updateCurveCutout();
+
+if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => updateCurveCutout());
+    ro.observe(heroCut);
+    ro.observe(sharedCircle);
+}
 
     ScrollTrigger.refresh();
     refreshResponsiveLayers();
