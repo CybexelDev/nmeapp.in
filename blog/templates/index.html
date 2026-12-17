@@ -5432,6 +5432,362 @@ document.addEventListener("DOMContentLoaded", function () {
 }
 </script>
 
+<style>
+/* ===== HERO NOTCH FIX (all screens). Keep AFTER all other styles ===== */
+#sharedCircleWrapper #heroCut > svg {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 40 !important;
+    pointer-events: none !important;
+}
+#gradientOverlapClone { display: none !important; }
 
+/* small phones: slightly smaller phone image, so the ball shows around it */
+@media screen and (max-width: 420px) {
+    #heroPhone { scale: 0.82; transform-origin: 50% 100%; }
+}
 
+@media screen and (min-width: 768px) {
+    #heroSection nav > div { justify-content: flex-end !important; }
+    #heroSection nav > div > ul { flex: 0 0 auto !important; }
+}
+@media screen and (min-width: 768px) and (max-width: 1032px) {
+    #heroSection #scrollContent { font-size: clamp(22px, 2.8vw, 28px) !important; }
+}
+</style>
+
+<script>
+(function () {
+    function css(el, styles) {
+        if (!el) return;
+        Object.keys(styles).forEach(function (key) {
+            el.style.setProperty(key, styles[key], "important");
+        });
+    }
+
+    function drawNotch() {
+        var cut = document.getElementById("heroCut");
+        var ball = document.getElementById("sharedCircle");
+        if (!cut || !ball) return;
+
+        var panel = cut.querySelector("section.hero-cut");
+        var svg = cut.querySelector(":scope > svg");
+        if (!panel || !svg) return;
+
+        var row = panel.querySelector("h2").parentElement;
+        var h2 = row.querySelector("h2");
+        var text = row.querySelector(mobile() ? "p.md\\:hidden" : "p.hidden");
+        var pills = panel.querySelector(".marquee-track").parentElement;
+
+        function mobile() { return window.innerWidth < 768; }
+        var vw = document.documentElement.clientWidth;
+
+        /* only one of the two descriptions may show */
+        css(row.querySelector(mobile() ? "p.hidden" : "p.md\\:hidden"), { display: "none" });
+
+        css(cut, { position: "relative", "z-index": "26", padding: "0", overflow: "hidden" });
+        if (vw < 1033) css(cut, { width: "calc(100% - 24px)", "margin-left": "auto", "margin-right": "auto" });
+        else { cut.style.removeProperty("width"); }
+
+        var W = cut.clientWidth;
+
+        /* Ball size and curve size */
+        var corner = mobile() ? 22 : 40;               /* rounded corners of the box */
+        /* SHAPE SETTINGS */
+        var gap = mobile() ? W * 0.042 : vw < 1033 ? 30 : 34;    /* space around the ball */
+        var wanted = mobile()
+            ? W * 0.76                                  /* phone: ball is 76% of the box */
+            : Math.max(266, Math.min(520, vw * 0.38));  /* tablet/laptop: 520 = biggest ball */
+        var R = Math.min(wanted / 2 + gap, W / 2 - corner - 4);   /* curve must fit inside the box */
+        var r = R - gap;
+        var size = 2 * r;
+        var above = r * 0.26;                          /* ball centre above the panel */
+        var curveBottom = R - above;
+        var side = W / 2 - R - 36;                     /* free space beside the curve */
+        var stacked = mobile() || side < 150;          /* too narrow: put text under the curve */
+        css(cut, { "border-radius": corner + "px" });
+        css(panel, { "border-radius": corner + "px" });
+
+        /* Panel grows with its content, so nothing is cut at the bottom */
+        css(panel, {
+            height: "auto",
+            "min-height": "0",
+            padding: stacked ? (curveBottom + 24) + "px 16px 28px" : "40px 24px 32px"
+        });
+
+        /* Heading and text */
+        if (stacked) {
+            css(row, { display: "flex", "flex-direction": "column", "align-items": "center", gap: "12px", "text-align": "center" });
+            css(h2, { width: "100%", "max-width": "100%", margin: "0", "font-size": "clamp(16px, 4.6vw, 24px)", "white-space": "normal", "text-align": "center" });
+            css(text, { display: "block", width: "100%", "max-width": "320px", margin: "0 auto", "font-size": "14px", "text-align": "center" });
+        } else {
+            css(row, { display: "flex", "flex-direction": "row", "justify-content": "space-between", "align-items": "flex-start", gap: "0", "text-align": "left" });
+            /* keep the heading on two lines: measure it, then scale the font to fit */
+            css(h2, { width: "max-content", "max-width": "none", margin: "0", "font-size": "32px", "line-height": "1.4", "white-space": "nowrap", "text-align": "left" });
+            var line = h2.querySelector("span.hidden").getBoundingClientRect().width || h2.offsetWidth;
+            var font = Math.max(11, Math.min(32, Math.floor(320 * side / line) / 10));
+            css(h2, { "font-size": font + "px", width: side + "px", "max-width": side + "px" });
+            css(text, { display: "block", width: Math.min(side, 380) + "px", "max-width": side + "px", margin: "0", "font-size": Math.max(11, Math.min(16, side / 20)) + "px", "text-align": "right" });
+        }
+
+        /* Pills always start below the curve */
+        var pillGap = Math.max(28, curveBottom + 28 - (row.offsetTop + row.offsetHeight));
+        css(pills, { "margin-top": pillGap + "px" });
+
+        /* Ball */
+        var wrap = ball.offsetParent.getBoundingClientRect();
+        var box = cut.getBoundingClientRect();
+        css(ball, {
+            width: size + "px",
+            height: size + "px",
+            top: (box.top - wrap.top - above - r) + "px",
+            left: (box.left - wrap.left + box.width / 2 - r) + "px",
+            right: "auto",
+            bottom: "auto",
+            margin: "0",
+            transform: "none",
+            translate: "none",
+            transition: "none",
+            "clip-path": "none",
+            "-webkit-mask-image": "none",
+            "mask-image": "none"
+        });
+
+        /* Hole in the panel */
+        var cx = W / 2;
+        var mask = "radial-gradient(circle at " + cx + "px " + (-above) + "px, transparent " +
+                   R + "px, #000 " + (R + 0.75) + "px)";
+        css(panel, { "-webkit-mask-image": mask, "mask-image": mask });
+
+        /* White border */
+        var H = cut.clientHeight;
+        var dy = 2.5 + above;
+        var dx = Math.sqrt(R * R - dy * dy);
+        var d = [
+            "M 2.5", H - 40,
+            "V", corner, "A", corner - 2.5, corner - 2.5, 0, 0, 1, corner, 2.5,
+            "H", cx - dx,
+            "A", R, R, 0, 0, 0, cx + dx, 2.5,
+            "H", W - corner,
+            "A", corner - 2.5, corner - 2.5, 0, 0, 1, W - 2.5, corner,
+            "V", H - 40
+        ].join(" ");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.innerHTML = '<path d="' + d + '" fill="none" stroke="white" stroke-width="5"/>';
+    }
+
+    /* Another script on the page rewrites the hole for a 1400px screen.
+       Watch for that and put the correct shape back immediately. */
+    var watcher = new MutationObserver(redraw);
+
+    function watch() {
+        ["#heroCut > section.hero-cut", "#heroCut > svg", "#sharedCircle"].forEach(function (selector) {
+            var el = document.querySelector(selector);
+            if (el) watcher.observe(el, { attributes: true, attributeFilter: ["style", "viewBox"], childList: el.tagName === "svg" });
+        });
+    }
+
+    function redraw() {
+        watcher.disconnect();          /* ignore our own changes */
+        try { drawNotch(); } finally { watch(); }
+    }
+
+    redraw();
+    window.addEventListener("load", redraw);
+    window.addEventListener("resize", redraw);
+    window.addEventListener("orientationchange", redraw);
+    if (document.fonts) document.fonts.ready.then(redraw);
+    [300, 1000, 2500].forEach(function (ms) { setTimeout(redraw, ms); });
+
+    if (window.ResizeObserver) {
+        var sizes = new ResizeObserver(function () { requestAnimationFrame(redraw); });
+        ["heroSection", "heroCut"].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) sizes.observe(el);
+        });
+    }
+})();
+</script>
+
+<!-- <style>
+/* ===== HERO NOTCH FIX (all screens). Keep AFTER all other styles ===== */
+#sharedCircleWrapper #heroCut > svg {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 40 !important;
+    pointer-events: none !important;
+}
+#gradientOverlapClone { display: none !important; }
+
+/* small phones: slightly smaller phone image, so the ball shows around it */
+@media screen and (max-width: 420px) {
+    #heroPhone { scale: 0.82; transform-origin: 50% 100%; }
+}
+
+@media screen and (min-width: 768px) {
+    #heroSection nav > div { justify-content: flex-end !important; }
+    #heroSection nav > div > ul { flex: 0 0 auto !important; }
+}
+@media screen and (min-width: 768px) and (max-width: 1032px) {
+    #heroSection #scrollContent { font-size: clamp(22px, 2.8vw, 28px) !important; }
+}
+</style>
+
+<script>
+(function () {
+    function css(el, styles) {
+        if (!el) return;
+        Object.keys(styles).forEach(function (key) {
+            el.style.setProperty(key, styles[key], "important");
+        });
+    }
+
+    function drawNotch() {
+        var cut = document.getElementById("heroCut");
+        var ball = document.getElementById("sharedCircle");
+        if (!cut || !ball) return;
+
+        var panel = cut.querySelector("section.hero-cut");
+        var svg = cut.querySelector(":scope > svg");
+        if (!panel || !svg) return;
+
+        var row = panel.querySelector("h2").parentElement;
+        var h2 = row.querySelector("h2");
+        var text = row.querySelector(mobile() ? "p.md\\:hidden" : "p.hidden");
+        var pills = panel.querySelector(".marquee-track").parentElement;
+
+        function mobile() { return window.innerWidth < 768; }
+        var vw = document.documentElement.clientWidth;
+
+        /* only one of the two descriptions may show */
+        css(row.querySelector(mobile() ? "p.hidden" : "p.md\\:hidden"), { display: "none" });
+
+        css(cut, { position: "relative", "z-index": "26", padding: "0", overflow: "hidden" });
+        if (vw < 1033) css(cut, { width: "calc(100% - 24px)", "margin-left": "auto", "margin-right": "auto" });
+        else { cut.style.removeProperty("width"); }
+
+        var W = cut.clientWidth;
+
+        /* Ball size and curve size */
+        var corner = mobile() ? 22 : 40;               /* rounded corners of the box */
+        var gap = mobile() ? (vw < 360 ? 12 : 18) : vw < 1033 ? 30 : 34;   /* space around the ball */
+        var wanted = mobile()
+            ? Math.min(320, W * 0.78)                  /* wider than the phone, even on tiny screens */
+            : Math.max(266, Math.min(460, vw * 0.32));
+        var R = Math.min(wanted / 2 + gap, W / 2 - corner - 4);   /* curve must fit inside the box */
+        var r = R - gap;
+        var size = 2 * r;
+        var above = r * 0.26;                          /* ball centre above the panel */
+        var curveBottom = R - above;
+        var side = W / 2 - R - 36;                     /* free space beside the curve */
+        var stacked = mobile() || side < 150;          /* too narrow: put text under the curve */
+        css(cut, { "border-radius": corner + "px" });
+        css(panel, { "border-radius": corner + "px" });
+
+        /* Panel grows with its content, so nothing is cut at the bottom */
+        css(panel, {
+            height: "auto",
+            "min-height": "0",
+            padding: stacked ? (curveBottom + 24) + "px 16px 28px" : "40px 24px 32px"
+        });
+
+        /* Heading and text */
+        if (stacked) {
+            css(row, { display: "flex", "flex-direction": "column", "align-items": "center", gap: "12px", "text-align": "center" });
+            css(h2, { width: "100%", "max-width": "100%", margin: "0", "font-size": "clamp(16px, 4.6vw, 24px)", "white-space": "normal", "text-align": "center" });
+            css(text, { display: "block", width: "100%", "max-width": "320px", margin: "0 auto", "font-size": "14px", "text-align": "center" });
+        } else {
+            css(row, { display: "flex", "flex-direction": "row", "justify-content": "space-between", "align-items": "flex-start", gap: "0", "text-align": "left" });
+            /* keep the heading on two lines: measure it, then scale the font to fit */
+            css(h2, { width: "max-content", "max-width": "none", margin: "0", "font-size": "32px", "line-height": "1.4", "white-space": "nowrap", "text-align": "left" });
+            var line = h2.querySelector("span.hidden").getBoundingClientRect().width || h2.offsetWidth;
+            var font = Math.max(11, Math.min(32, Math.floor(320 * side / line) / 10));
+            css(h2, { "font-size": font + "px", width: side + "px", "max-width": side + "px" });
+            css(text, { display: "block", width: Math.min(side, 380) + "px", "max-width": side + "px", margin: "0", "font-size": Math.max(11, Math.min(16, side / 20)) + "px", "text-align": "right" });
+        }
+
+        /* Pills always start below the curve */
+        var pillGap = Math.max(28, curveBottom + 28 - (row.offsetTop + row.offsetHeight));
+        css(pills, { "margin-top": pillGap + "px" });
+
+        /* Ball */
+        var wrap = ball.offsetParent.getBoundingClientRect();
+        var box = cut.getBoundingClientRect();
+        css(ball, {
+            width: size + "px",
+            height: size + "px",
+            top: (box.top - wrap.top - above - r) + "px",
+            left: (box.left - wrap.left + box.width / 2 - r) + "px",
+            right: "auto",
+            bottom: "auto",
+            margin: "0",
+            transform: "none",
+            translate: "none",
+            transition: "none",
+            "clip-path": "none",
+            "-webkit-mask-image": "none",
+            "mask-image": "none"
+        });
+
+        /* Hole in the panel */
+        var cx = W / 2;
+        var mask = "radial-gradient(circle at " + cx + "px " + (-above) + "px, transparent " +
+                   R + "px, #000 " + (R + 0.75) + "px)";
+        css(panel, { "-webkit-mask-image": mask, "mask-image": mask });
+
+        /* White border */
+        var H = cut.clientHeight;
+        var dy = 2.5 + above;
+        var dx = Math.sqrt(R * R - dy * dy);
+        var d = [
+            "M 2.5", H - 40,
+            "V", corner + 2.5, "A", corner, corner, 0, 0, 1, corner + 2.5, 2.5,
+            "H", cx - dx,
+            "A", R, R, 0, 0, 0, cx + dx, 2.5,
+            "H", W - corner - 2.5,
+            "A", corner, corner, 0, 0, 1, W - 2.5, corner + 2.5,
+            "V", H - 40
+        ].join(" ");
+        svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+        svg.innerHTML = '<path d="' + d + '" fill="none" stroke="white" stroke-width="5"/>';
+    }
+
+    /* Another script on the page rewrites the hole for a 1400px screen.
+       Watch for that and put the correct shape back immediately. */
+    var watcher = new MutationObserver(redraw);
+
+    function watch() {
+        ["#heroCut > section.hero-cut", "#heroCut > svg", "#sharedCircle"].forEach(function (selector) {
+            var el = document.querySelector(selector);
+            if (el) watcher.observe(el, { attributes: true, attributeFilter: ["style", "viewBox"], childList: el.tagName === "svg" });
+        });
+    }
+
+    function redraw() {
+        watcher.disconnect();          /* ignore our own changes */
+        try { drawNotch(); } finally { watch(); }
+    }
+
+    redraw();
+    window.addEventListener("load", redraw);
+    window.addEventListener("resize", redraw);
+    window.addEventListener("orientationchange", redraw);
+    if (document.fonts) document.fonts.ready.then(redraw);
+    [300, 1000, 2500].forEach(function (ms) { setTimeout(redraw, ms); });
+
+    if (window.ResizeObserver) {
+        var sizes = new ResizeObserver(function () { requestAnimationFrame(redraw); });
+        ["heroSection", "heroCut"].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) sizes.observe(el);
+        });
+    }
+})();
+</script> -->
 {% endblock %}

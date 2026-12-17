@@ -541,7 +541,7 @@ h1,input,p {
 
   pointer-events: none;
 }
-.hero-cut {
+/* .hero-cut {
   -webkit-mask-image: radial-gradient(
     circle 230px at 50% -124px,
     transparent 99%,
@@ -552,7 +552,7 @@ h1,input,p {
     transparent 99%,
     black 100%
   );
-}
+} */
 
 
 
